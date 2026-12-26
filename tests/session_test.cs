@@ -17,7 +17,8 @@ class SessionTest
     Check("default timeout", cfg.TimeoutSec == 900);
 
     // 2. McpConfig.Write с явным exe
-    cfg.KompasMcpExe = @"C:\Projects\kompas-test\kompas-mcp\KompasMcp.exe";
+    string serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
+    cfg.KompasMcpExe = Path.Combine(serverRoot, "KompasMcp.exe");
     string path = McpConfig.Write(cfg);
     Check("mcp-config written", File.Exists(path));
     string json = File.ReadAllText(path, new System.Text.UTF8Encoding(false));

@@ -2,15 +2,18 @@ $ErrorActionPreference = "Stop"
 $dir   = $PSScriptRoot
 $csc   = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
-# interop-DLL: lib\ рядом с build.ps1, затем папка уровнем выше; если нет нигде —
-# генерируются из библиотек типов установленного КОМПАСа (interop.ps1 -> lib\)
+# interop-DLL: lib\, затем корень репозитория, затем папка уровнем выше. Если нет нигде,
+# они генерируются из библиотек типов установленного КОМПАСа (interop.ps1 -> lib\)
 $libDir = Join-Path $dir "lib"
 if (-not (Test-Path (Join-Path $libDir "Kompas6API5.dll"))) {
-  $parent = Split-Path $dir -Parent
-  if (Test-Path (Join-Path $parent "Kompas6API5.dll")) { $libDir = $parent }
+  if (Test-Path (Join-Path $dir "Kompas6API5.dll")) { $libDir = $dir }
   else {
-    & powershell -ExecutionPolicy Bypass -File (Join-Path $dir "interop.ps1") -Target $libDir
-    if ($LASTEXITCODE -ne 0) { throw "interop.ps1 failed" }
+    $parent = Split-Path $dir -Parent
+    if (Test-Path (Join-Path $parent "Kompas6API5.dll")) { $libDir = $parent }
+    else {
+      & powershell -ExecutionPolicy Bypass -File (Join-Path $dir "interop.ps1") -Target $libDir
+      if ($LASTEXITCODE -ne 0) { throw "interop.ps1 failed" }
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 # kompas-mcp 1.0.0 — справочник инструментов
 
-Файл сформирован командой `KompasMcp.exe --tools-md docs\tools.md` из реестра сервера: описания и параметры совпадают с тем, что получает MCP-клиент в `tools/list`. Всего инструментов: 78.
+Файл сформирован командой `KompasMcp.exe --tools-md docs\tools.md` из реестра сервера: описания и параметры совпадают с тем, что получает MCP-клиент в `tools/list`. Всего инструментов: 83.
 
 Единицы: длины — мм, углы — градусы, силы — Н, моменты — Н·м, напряжения — МПа. Пути — абсолютные или относительно папки сервера; результаты по умолчанию — в `mcp-out` рядом с exe.
 
@@ -8,7 +8,7 @@
 
 - **Инфраструктура** — [`ping`](#ping), [`kompas_status`](#kompas_status), [`kompas_start`](#kompas_start), [`kompas_show`](#kompas_show), [`kompas_stop`](#kompas_stop), [`list_open_documents`](#list_open_documents)
 - **2D-чертежи** — [`create_drawing`](#create_drawing), [`create_view`](#create_view), [`line`](#line), [`circle`](#circle), [`circle_array`](#circle_array), [`arc`](#arc), [`polyline`](#polyline), [`text`](#text), [`lin_dim`](#lin_dim), [`diam_dim`](#diam_dim), [`rad_dim`](#rad_dim), [`ang_dim`](#ang_dim), [`hatch`](#hatch), [`rough`](#rough), [`fill_stamp`](#fill_stamp), [`tech_demands`](#tech_demands), [`save_document`](#save_document), [`render_png`](#render_png), [`cut_line`](#cut_line), [`dim_group`](#dim_group), [`export_dxf`](#export_dxf), [`gear_drawing`](#gear_drawing), [`close_drawing`](#close_drawing)
-- **3D-детали и сборки** — [`create_part`](#create_part), [`open_part`](#open_part), [`sketch`](#sketch), [`extrude_boss`](#extrude_boss), [`extrude_cut`](#extrude_cut), [`revolve_boss`](#revolve_boss), [`revolve_cut`](#revolve_cut), [`hole`](#hole), [`fillet`](#fillet), [`chamfer`](#chamfer), [`set_material`](#set_material), [`mass_properties`](#mass_properties), [`rebuild`](#rebuild), [`save_part`](#save_part), [`close_part`](#close_part), [`render_png_3d`](#render_png_3d), [`create_assembly`](#create_assembly), [`open_assembly`](#open_assembly), [`assembly_add_component`](#assembly_add_component), [`assembly_components`](#assembly_components), [`assembly_place`](#assembly_place)
+- **3D-детали и сборки** — [`create_part`](#create_part), [`open_part`](#open_part), [`sketch`](#sketch), [`extrude_boss`](#extrude_boss), [`extrude_cut`](#extrude_cut), [`revolve_boss`](#revolve_boss), [`revolve_cut`](#revolve_cut), [`hole`](#hole), [`fillet`](#fillet), [`chamfer`](#chamfer), [`set_material`](#set_material), [`mass_properties`](#mass_properties), [`rebuild`](#rebuild), [`save_part`](#save_part), [`close_part`](#close_part), [`render_png_3d`](#render_png_3d), [`create_assembly`](#create_assembly), [`open_assembly`](#open_assembly), [`atlas_assembly_package`](#atlas_assembly_package), [`atlas_assembly_batch`](#atlas_assembly_batch), [`atlas_task_open`](#atlas_task_open), [`assembly_add_component`](#assembly_add_component), [`assembly_components`](#assembly_components), [`assembly_place`](#assembly_place)
 - **Расчёты и справочники** — [`material_library`](#material_library), [`material_lookup`](#material_lookup), [`fit_calc`](#fit_calc), [`tolerance_it`](#tolerance_it), [`section_properties`](#section_properties)
 - **Стандартные изделия** — [`std_part`](#std_part)
 - **Цилиндрические зубчатые передачи** — [`gear_calc`](#gear_calc), [`gear_wheel`](#gear_wheel), [`gear_pair`](#gear_pair)
@@ -20,6 +20,8 @@
 - **Сборочный чертёж** — [`assembly_drawing`](#assembly_drawing)
 - **Чертёж по модели** — [`part_drawing`](#part_drawing), [`view_project`](#view_project)
 - **Изображения чертежей** — [`image_view`](#image_view)
+- **Чтение чертежей** — [`read_drawing`](#read_drawing)
+- **Сверка модели с чертежом** — [`compare_with_drawing`](#compare_with_drawing)
 
 ## Инфраструктура
 
@@ -517,6 +519,32 @@
 |---|---|---|---|
 | `path` | string | да |  |
 
+### atlas_assembly_package
+
+Пакет v2 для импорта состава в ATLAS: обозначение, наименование и количество вставок первого уровня. path — открыть .a3d перед выгрузкой; без path используется активная сборка.
+
+| Параметр | Тип | Обяз. | Описание |
+|---|---|---|---|
+| `path` | string |  | Файл .a3d (необязательно) |
+
+### atlas_assembly_batch
+
+Пакетная выгрузка дерева сборок для ATLAS: отдельный пакет v2 на каждую сборку и манифест atlas-batch.json. Вложенные сборки импортируются каждая в свою черновую ревизию.
+
+| Параметр | Тип | Обяз. | Описание |
+|---|---|---|---|
+| `root` | string | да | Верхняя сборка .a3d |
+| `outDir` | string |  | Папка пакетов (по умолчанию mcp-out\atlas-batch) |
+
+### atlas_task_open
+
+Открыть в КОМПАСе файлы по заданию ATLAS: JSON из «Задание в КОМПАС», папка с файлами КД. Ищет .a3d/.m3d/.cdw/.frw/.spw по обозначению или наименованию.
+
+| Параметр | Тип | Обяз. | Описание |
+|---|---|---|---|
+| `task` | string | да | JSON-задание ATLAS |
+| `folder` | string |  | Папка с файлами КД (необязательно) |
+
 ### assembly_add_component
 
 Вставить компонент (файл .m3d/.a3d) в текущую сборку. external: true=ссылкой на внешний файл, false=телом.
@@ -933,13 +961,14 @@
 
 ### part_drawing
 
-Чертёж детали по 3D-модели .m3d (ГОСТ 2.305): ассоциативные виды в проекционной связи (front — главный, top — под ним, left — справа) без невидимых линий, с осевыми линиями; section — какой вид заменить разрезом А-А через середину детали (линия разреза — на соседнем виде); габаритные размеры, технические требования, штамп (наименование, обозначение, материал — из модели). Масштаб подбирается по листу А3. Остальные размеры: view_project → lin_dim/diam_dim/rad_dim в координатах вида. Модель должна быть сохранена.
+Чертёж детали по 3D-модели .m3d (ГОСТ 2.305): ассоциативные виды в проекционной связи (front — главный, top — под ним, left — справа) без невидимых линий, с осевыми линиями; section — какой вид заменить разрезом А-А через середину детали (линия разреза — на соседнем виде); размеры по геометрии модели (диаметры, уступы, группы отверстий), технические требования, штамп (наименование, обозначение, материал — из модели). Масштаб подбирается по листу А3. Недостающие размеры (пазы, фаски, радиусы): view_project → lin_dim/diam_dim/rad_dim в координатах вида. Ответ содержит список нанесённых размеров.
 
 | Параметр | Тип | Обяз. | Описание |
 |---|---|---|---|
 | `part` | string |  | Путь к детали .m3d (по умолчанию — текущая деталь; перед чертежом она сохраняется) |
 | `views` | array of string |  | Виды (по умолчанию [front, top]); front есть всегда |
 | `section` | front \| top \| left |  | Вид, который показать разрезом А-А через середину детали (для деталей с отверстиями и полостями) |
+| `dims` | boolean |  | Размеры по геометрии модели (по умолчанию true): у тел вращения — соосные диаметры, длина и уступы вдоль оси, группы отверстий «N отв. ØX» и окружность их центров; у прочих деталей — габариты |
 | `scale` | number |  | Масштаб (по умолчанию — наибольший стандартный, при котором виды помещаются) |
 | `name` | string |  | Наименование (по умолчанию — из модели) |
 | `designation` | string |  | Обозначение (по умолчанию — из модели) |
@@ -969,3 +998,25 @@
 | `region` | array of number |  | Фрагмент [x0, y0, x1, y1] в долях ширины и высоты (0…1, начало — левый верхний угол), как на сетке |
 | `grid` | boolean |  | Наложить сетку (по умолчанию — только для целого изображения) |
 | `size` | integer |  | Длинная сторона результата, пикселей (по умолчанию 1400, 400…2000) |
+
+## Чтение чертежей
+
+### read_drawing
+
+Прочитать чертёж КОМПАСа (.cdw, .frw) или DXF/DWG через API — точно, без распознавания картинки: по каждому виду масштаб и положение, размеры (тип, номинал, текст с префиксом и допуском, точки привязки), отрезки по стилям линий, окружности (сгруппированы по диаметрам с количеством и центрами), дуги, тексты, штриховки; штамп и технические требования. Координаты — в мм вида (как у модели), масштаб вида уже учтён. Документ открывается невидимо только для чтения.
+
+| Параметр | Тип | Обяз. | Описание |
+|---|---|---|---|
+| `path` | string | да | Файл чертежа .cdw/.frw/.dxf/.dwg |
+| `geometry` | boolean |  | Включать отрезки и дуги (по умолчанию true); окружности и размеры выдаются всегда |
+
+## Сверка модели с чертежом
+
+### compare_with_drawing
+
+Сверить 3D-деталь с чертежом (.cdw/.frw/.dxf/.dwg): каждый размер чертежа ищется в геометрии модели (диаметры и радиусы цилиндров, окружности центров отверстий, расстояния между параллельными гранями, габариты), отверстия сравниваются по диаметру и количеству (окружности на виде и «N отв.» в размерах). Ответ: совпавшие размеры, размеры чертежа, которых нет в модели, расхождения в отверстиях. Вызывать после построения модели по чертежу.
+
+| Параметр | Тип | Обяз. | Описание |
+|---|---|---|---|
+| `drawing` | string | да | Файл чертежа |
+| `part` | string |  | Деталь .m3d (по умолчанию — текущая) |

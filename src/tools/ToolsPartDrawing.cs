@@ -24,11 +24,12 @@ namespace KompasMcp.Tools
     public static void Register()
     {
       ToolRegistry.Add("part_drawing",
-        "Чертёж детали по 3D-модели .m3d (ГОСТ 2.305): ассоциативные виды в проекционной связи (front — главный, top — под ним, left — справа) без невидимых линий, с осевыми линиями; section — какой вид заменить разрезом А-А через середину детали (линия разреза — на соседнем виде); габаритные размеры, технические требования, штамп (наименование, обозначение, материал — из модели). Масштаб подбирается по листу А3. Остальные размеры: view_project → lin_dim/diam_dim/rad_dim в координатах вида. Модель должна быть сохранена.",
+        "Чертёж детали по 3D-модели .m3d (ГОСТ 2.305): ассоциативные виды в проекционной связи (front — главный, top — под ним, left — справа) без невидимых линий, с осевыми линиями; section — какой вид заменить разрезом А-А через середину детали (линия разреза — на соседнем виде); размеры по геометрии модели (диаметры, уступы, группы отверстий), технические требования, штамп (наименование, обозначение, материал — из модели). Масштаб подбирается по листу А3. Недостающие размеры (пазы, фаски, радиусы): view_project → lin_dim/diam_dim/rad_dim в координатах вида. Ответ содержит список нанесённых размеров.",
         @"{""type"":""object"",""properties"":{
 ""part"":{""type"":""string"",""description"":""Путь к детали .m3d (по умолчанию — текущая деталь; перед чертежом она сохраняется)""},
 ""views"":{""type"":""array"",""items"":{""type"":""string"",""enum"":[""front"",""top"",""left""]},""description"":""Виды (по умолчанию [front, top]); front есть всегда""},
 ""section"":{""type"":""string"",""enum"":[""front"",""top"",""left""],""description"":""Вид, который показать разрезом А-А через середину детали (для деталей с отверстиями и полостями)""},
+""dims"":{""type"":""boolean"",""description"":""Размеры по геометрии модели (по умолчанию true): у тел вращения — соосные диаметры, длина и уступы вдоль оси, группы отверстий «N отв. ØX» и окружность их центров; у прочих деталей — габариты""},
 ""scale"":{""type"":""number"",""description"":""Масштаб (по умолчанию — наибольший стандартный, при котором виды помещаются)""},
 ""name"":{""type"":""string"",""description"":""Наименование (по умолчанию — из модели)""},
 ""designation"":{""type"":""string"",""description"":""Обозначение (по умолчанию — из модели)""},
@@ -72,6 +73,21 @@ namespace KompasMcp.Tools
       string section = ToolRegistry.GetStr(a, "section", null);
       List<string> views = ViewList(a, section);
 
+      // размеры по модели: для тела вращения резервируются поля под стопки размеров вокруг видов
+      List<PartDims.Cyl> cyls = null;
+      List<double[]> planes = null;
+      PartDims.Cyl mainCyl = null;
+      int nOut = 0, nIn = 0, nLev = 0;
+      if (ToolRegistry.GetBool(a, "dims", true))
+      {
+        PartDims.Analyze(part, out cyls, out planes);
+        mainCyl = PartDims.MainAxis(cyls);
+        if (mainCyl != null) PartDims.Counts(cyls, planes, mainCyl, out nOut, out nIn, out nLev);
+      }
+      double topM = Margin + (mainCyl != null ? 8 * Math.Max(0, nOut - 1) + (section == "front" ? 8 : 0) : 0);
+      double leftM = Margin + (mainCyl != null ? 8 * Math.Max(0, nLev - 2) : 0);
+      double gap = Gap + (mainCyl != null ? 8 * nIn : 0);
+
       string path = ToolRegistry.GetStr(a, "path", null) ??
         Path.Combine(Path.GetDirectoryName(src), Path.GetFileNameWithoutExtension(src) + ".cdw");
       Tools2D.CreateDrawing(new Dictionary<string, object> { { "path", path }, { "name", name } });
@@ -93,19 +109,19 @@ namespace KompasMcp.Tools
       double scale = ToolRegistry.GetDbl(a, "scale", 0);
       if (scale <= 0)
       {
-        double fit = Math.Min((FieldX1 - FieldX0 - 2 * Margin - (l != null ? Gap : 0)) / (wF + wL),
-                              (FieldY1 - BottomLeft - 2 * Margin - (t != null ? Gap : 0) - (section == "left" ? 12 : 0)) / (hF + hT));
-        if (t != null) fit = Math.Min(fit, (StampX - FieldX0 - 2 * Margin) / Math.Max(wF, t[1] - t[0]));
-        if (l != null) fit = Math.Min(fit, (FieldY1 - BottomRight - 2 * Margin) / Math.Max(hF, l[3] - l[2]));
+        double fit = Math.Min((FieldX1 - FieldX0 - leftM - Margin - (l != null ? Gap : 0)) / (wF + wL),
+                              (FieldY1 - BottomLeft - topM - Margin - (t != null ? gap : 0) - (section == "left" ? 12 : 0)) / (hF + hT));
+        if (t != null) fit = Math.Min(fit, (StampX - FieldX0 - leftM - Margin) / Math.Max(wF, t[1] - t[0]));
+        if (l != null) fit = Math.Min(fit, (FieldY1 - BottomRight - topM - Margin) / Math.Max(hF, l[3] - l[2]));
         scale = DrawKit.StdScale(fit);
       }
 
       // проекционная связь: у главного и вида сверху общая ось x, у главного и вида слева — ось y
-      double xF = FieldX0 + Margin - scale * f[0];
+      double xF = FieldX0 + leftM - scale * f[0];
       // над главным видом — верхний штрих вертикальной линии разреза
-      double yF = FieldY1 - Margin - (section == "left" ? 12 : 0) - scale * f[3];
+      double yF = FieldY1 - topM - (section == "left" ? 12 : 0) - scale * f[3];
       ToolsAsmDrawing.Place(av["front"], xF, yF, scale);
-      if (t != null) ToolsAsmDrawing.Place(av["top"], xF, yF + scale * f[2] - Gap - scale * t[3], scale);
+      if (t != null) ToolsAsmDrawing.Place(av["top"], xF, yF + scale * f[2] - gap - scale * t[3], scale);
       if (l != null) ToolsAsmDrawing.Place(av["left"], xF + scale * f[1] + Gap - scale * l[0], yF, scale);
       if (section != null)
       {
@@ -116,26 +132,20 @@ namespace KompasMcp.Tools
         ToolsAsmDrawing.Place(av[section], px, py, scale);
       }
 
-      // габаритные размеры: ширина (под видом — над ним обозначение разреза) и высота — на главном
-      // виде, глубина — на виде сверху или слева
       ksDocument2D d = Tools2D.GetDoc();
-      d.ksOpenView(((IView)av["front"]).Number);
-      // под главным видом при разрезе на месте вида слева проходит нижний штрих линии разреза
-      DrawKit.Dim(f[0], f[2], f[1], f[2], false, section == "left" ? -30 : -10);
-      DrawKit.Dim(f[1], f[2], f[1], f[3], true, 10);
-      if (t != null)
+      Dictionary<string, object> res = new Dictionary<string, object>();
+      if (mainCyl != null)
       {
-        d.ksOpenView(((IView)av["top"]).Number);
-        DrawKit.Dim(t[1], t[2], t[1], t[3], true, 10);
+        // разрез — первым: диаметры отверстий видны в нём
+        List<IAssociationView> order = new List<IAssociationView>();
+        if (section != null) order.Add(av[section]);
+        foreach (string v in new[] { "front", "left", "top" })
+          if (av.ContainsKey(v) && v != section) order.Add(av[v]);
+        res["dimensions"] = PartDims.Place(d, order, cyls, planes, scale, section == "front" ? 8 : 0);
       }
-      else if (l != null)
-      {
-        d.ksOpenView(((IView)av["left"]).Number);
-        DrawKit.Dim(l[0], l[2], l[1], l[2], false, -10);
-      }
+      else GabaritDims(d, av, f, t, l, section);
 
       viewNumbers.Clear();
-      Dictionary<string, object> res = new Dictionary<string, object>();
       List<object> viewInfo = new List<object>();
       foreach (KeyValuePair<string, IAssociationView> kv in av)
       {
@@ -155,6 +165,27 @@ namespace KompasMcp.Tools
       DrawKit.Finish(new Dictionary<string, object>(a) { { "designation", designation } }, res, name, material, scale,
         tech, DrawKit.TechTopAboveStamp(tech));
       return res;
+    }
+
+    // Габариты детали не-тела вращения: ширина и высота — на главном виде, глубина — на виде
+    // сверху или слева.
+    static void GabaritDims(ksDocument2D d, Dictionary<string, IAssociationView> av, double[] f, double[] t, double[] l,
+      string section)
+    {
+      d.ksOpenView(((IView)av["front"]).Number);
+      // под главным видом при разрезе на месте вида слева проходит нижний штрих линии разреза
+      DrawKit.Dim(f[0], f[2], f[1], f[2], false, section == "left" ? -30 : -10);
+      DrawKit.Dim(f[1], f[2], f[1], f[3], true, 10);
+      if (t != null)
+      {
+        d.ksOpenView(((IView)av["top"]).Number);
+        DrawKit.Dim(t[1], t[2], t[1], t[3], true, 10);
+      }
+      else if (l != null)
+      {
+        d.ksOpenView(((IView)av["left"]).Number);
+        DrawKit.Dim(l[0], l[2], l[1], l[2], false, -10);
+      }
     }
 
     static List<string> ViewList(Dictionary<string, object> a, string section)

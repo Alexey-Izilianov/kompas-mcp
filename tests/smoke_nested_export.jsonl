@@ -1,0 +1,13 @@
+{"id":1,"method":"initialize","params":{}}
+{"id":2,"method":"tools/call","params":{"name":"kompas_start","arguments":{}}}
+{"id":3,"method":"tools/call","params":{"name":"create_part","arguments":{"name":"Кронштейн","designation":"АТЛС.301245.018","path":"mcp-out/atlas-nested/kronshteyn.m3d"}}}
+{"id":4,"method":"tools/call","params":{"name":"save_part","arguments":{}}}
+{"id":5,"method":"tools/call","params":{"name":"create_assembly","arguments":{"name":"Узел","designation":"АТЛС.301245.020","path":"mcp-out/atlas-nested/uzel.a3d"}}}
+{"id":6,"method":"tools/call","params":{"name":"assembly_add_component","arguments":{"path":"mcp-out/atlas-nested/kronshteyn.m3d","external":true}}}
+{"id":7,"method":"tools/call","params":{"name":"save_part","arguments":{"path":"mcp-out/atlas-nested/uzel.a3d"}}}
+{"id":8,"method":"tools/call","params":{"name":"close_part","arguments":{}}}
+{"id":9,"method":"tools/call","params":{"name":"create_assembly","arguments":{"name":"Корпус","designation":"АТЛС.301245.017","path":"mcp-out/atlas-nested/korpus.a3d"}}}
+{"id":10,"method":"tools/call","params":{"name":"assembly_add_component","arguments":{"path":"mcp-out/atlas-nested/uzel.a3d","external":true}}}
+{"id":11,"method":"tools/call","params":{"name":"save_part","arguments":{"path":"mcp-out/atlas-nested/korpus.a3d"}}}
+{"id":12,"method":"tools/call","params":{"name":"atlas_assembly_package","arguments":{}}}
+{"id":13,"method":"tools/call","params":{"name":"kompas_stop","arguments":{}}}

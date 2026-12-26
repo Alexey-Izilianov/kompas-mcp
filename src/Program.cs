@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using KompasMcp.JsonLib;
+using KompasMcp.Tools;
 
 namespace KompasMcp
 {
@@ -29,6 +30,86 @@ namespace KompasMcp
         if (md + 1 < args.Length) File.WriteAllText(args[md + 1], text, new UTF8Encoding(false));
         else Console.Write(text);
         return 0;
+      }
+      int atlas = Array.IndexOf(args, "--atlas-package");
+      if (atlas >= 0)
+      {
+        // Автономная выгрузка для ATLAS: скрытый КОМПАС, пакет v2 в файл, без MCP-протокола.
+        if (atlas + 1 >= args.Length)
+        {
+          Console.Error.WriteLine("Использование: KompasMcp.exe --atlas-package <файл.a3d> [файл.json]");
+          return 2;
+        }
+        try
+        {
+          string output = atlas + 2 < args.Length ? args[atlas + 2] : Paths.Out("atlas-package.json");
+          object package = ToolsAtlas.AtlasPackage(args[atlas + 1]);
+          string full = Paths.Abs(output);
+          File.WriteAllText(full, Json.Write(package), new UTF8Encoding(false));
+          Console.WriteLine(full);
+          return 0;
+        }
+        catch (Exception e)
+        {
+          Log.Error("atlas-package", e);
+          Console.Error.WriteLine(e.Message);
+          return 1;
+        }
+        finally
+        {
+          KompasHost.Shutdown();
+        }
+      }
+      int batch = Array.IndexOf(args, "--atlas-batch");
+      if (batch >= 0)
+      {
+        if (batch + 1 >= args.Length)
+        {
+          Console.Error.WriteLine("Использование: KompasMcp.exe --atlas-batch <верхняя.a3d> [папка]");
+          return 2;
+        }
+        try
+        {
+          string outDir = batch + 2 < args.Length ? args[batch + 2] : Paths.Out("atlas-batch");
+          var result = ToolsAtlas.AtlasBatch(args[batch + 1], outDir);
+          Console.WriteLine(result["manifest"]);
+          return 0;
+        }
+        catch (Exception e)
+        {
+          Log.Error("atlas-batch", e);
+          Console.Error.WriteLine(e.Message);
+          return 1;
+        }
+        finally
+        {
+          KompasHost.Shutdown();
+        }
+      }
+      int task = Array.IndexOf(args, "--atlas-task");
+      if (task >= 0)
+      {
+        if (task + 1 >= args.Length)
+        {
+          Console.Error.WriteLine("Использование: KompasMcp.exe --atlas-task <задание.json> [папка]");
+          return 2;
+        }
+        try
+        {
+          string folder = task + 2 < args.Length ? args[task + 2] : null;
+          Console.WriteLine(Json.Write(ToolsAtlas.AtlasTask(args[task + 1], folder)));
+          return 0;
+        }
+        catch (Exception e)
+        {
+          Log.Error("atlas-task", e);
+          Console.Error.WriteLine(e.Message);
+          return 1;
+        }
+        finally
+        {
+          KompasHost.Shutdown();
+        }
       }
       Log.Write("=== kompas-mcp " + Rpc.ServerVersion + " started, pid=" + System.Diagnostics.Process.GetCurrentProcess().Id + " ===");
       KompasHost.ConfigureFromArgs(args);

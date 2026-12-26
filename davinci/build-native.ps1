@@ -10,8 +10,10 @@ $ilasm = "$net\ilasm.exe"
 $ildasm = "C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\ildasm.exe"
 $rc = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\rc.exe"
 
-$libDir = Split-Path (Split-Path $dir -Parent) -Parent
-if (-not (Test-Path (Join-Path $libDir "KompasLibrary.dll"))) { $libDir = Join-Path (Split-Path (Split-Path $dir -Parent) -Parent) "kompas-test" }
+# interop ищем рядом с библиотекой (davinci\), затем в lib\ и в корне репозитория.
+$libDir = $dir
+if (-not (Test-Path (Join-Path $libDir "KompasLibrary.dll"))) { $libDir = Join-Path (Split-Path $dir -Parent) "lib" }
+if (-not (Test-Path (Join-Path $libDir "KompasLibrary.dll"))) { $libDir = Split-Path (Split-Path $dir -Parent) -Parent }
 if (-not (Test-Path (Join-Path $libDir "KompasLibrary.dll"))) { throw "interop KompasLibrary.dll не найден" }
 
 # 1) C# -> IL-DLL

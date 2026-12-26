@@ -60,9 +60,15 @@ namespace KompasMcp
       }
     }
 
+    // Версии MCP, которые сервер реально понимает. Ответ на неизвестную версию: своя
+    // последняя поддерживаемая, а не эхо версии клиента: иначе будущая версия выглядела бы
+    // поддержанной, хотя её возможностей сервер не реализует.
+    static readonly string[] SupportedProtocols = { "2025-06-18", "2025-03-26", "2024-11-05" };
+
     static object Initialize(Dictionary<string, object> prms)
     {
-      string protoVersion = GetStr(prms, "protocolVersion") ?? "2024-11-05";
+      string requested = GetStr(prms, "protocolVersion");
+      string protoVersion = Array.IndexOf(SupportedProtocols, requested) >= 0 ? requested : SupportedProtocols[0];
       return new Dictionary<string, object>
       {
         { "protocolVersion", protoVersion },

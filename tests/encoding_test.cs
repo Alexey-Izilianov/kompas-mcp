@@ -3,6 +3,7 @@
 // или не сможет процитировать слово.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using KompasMcp.Davinci;
 
@@ -11,8 +12,9 @@ class EncodingTest
   static int Main()
   {
     DavinciConfig cfg = new DavinciConfig();
-    cfg.KompasMcpExe = @"C:\Projects\kompas-test\kompas-mcp\KompasMcp.exe";
-    cfg.Workspace = @"C:\Projects\kompas-test\kompas-mcp\tests";
+    string serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
+    cfg.KompasMcpExe = Path.Combine(serverRoot, "KompasMcp.exe");
+    cfg.Workspace = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
     cfg.TimeoutSec = 180;
     string mcpPath = McpConfig.Write(cfg);
 
