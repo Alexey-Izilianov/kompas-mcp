@@ -5,7 +5,11 @@ $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $sources = Get-ChildItem -Recurse (Join-Path $root "src") -Filter *.cs |
   ForEach-Object { $_.FullName }
 $sources += (Join-Path $PSScriptRoot "session_test.cs")
-$libDir = Split-Path $root -Parent
+$libDir = Join-Path $root "lib"
+if (-not (Test-Path (Join-Path $libDir "Kompas6API5.dll"))) {
+  if (Test-Path (Join-Path $root "Kompas6API5.dll")) { $libDir = $root }
+  else { $libDir = Split-Path $root -Parent }
+}
 $refs = @()
 foreach ($n in @("Kompas6API5.dll","KompasAPI7.dll","Kompas6Constants.dll","Kompas6Constants3D.dll","KAPITypes.dll")) {
   $refs += "-r:" + (Join-Path $libDir $n)

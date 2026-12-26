@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "notice": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "number": "ИИ-001",
+    "title": "Изменить узел",
+    "reason": "Замена кронштейна",
+    "state": "DRAFT",
+    "implementation": {"fromDate": "2027-01-01"}
+  },
+  "items": [
+    {"designation": "АТЛС.301245.020", "name": "Узел", "toRev": "01", "toLitera": "О1", "files": ["uzel.a3d"]},
+    {"designation": "НЕТ.000.000", "name": "Отсутствующий файл", "toRev": "01"}
+  ]
+}

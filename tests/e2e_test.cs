@@ -18,8 +18,9 @@ class E2eTest
     Console.WriteLine("kompas pid=" + kompasPid);
 
     DavinciConfig cfg = new DavinciConfig();
-    cfg.KompasMcpExe = @"C:\Projects\kompas-test\kompas-mcp\KompasMcp.exe";
-    cfg.Workspace = @"C:\Projects\kompas-test\kompas-mcp\tests";
+    string serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
+    cfg.KompasMcpExe = Path.Combine(serverRoot, "KompasMcp.exe");
+    cfg.Workspace = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
     cfg.TimeoutSec = 180;
     string mcpPath = McpConfig.Write(cfg);
 
@@ -63,7 +64,7 @@ class E2eTest
 
   static int SpawnKompas()
   {
-    string exe = @"C:\Projects\kompas-test\kompas-mcp\tests\kompas_spawn.exe";
+    string exe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "kompas_spawn.exe");
     if (!File.Exists(exe)) return 0;
     ProcessStartInfo psi = new ProcessStartInfo(exe);
     psi.UseShellExecute = false;

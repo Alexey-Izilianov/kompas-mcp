@@ -9,7 +9,7 @@
 {"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"diam_dim","arguments":{"xc":120,"yc":180,"r":50,"ang":-45}}}
 {"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"dim_group","arguments":{"points":[[270,162],[295,162],[342.5,162],[350,162]],"mode":"chain","offset":-15,"sign":1}}}
 {"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"dim_group","arguments":{"points":[[270,150],[270,162],[270,187]],"mode":"base","offset":-15,"cascade":true}}}
-{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"export_dxf","arguments":{"path":"C:\\Projects\\kompas-test\\kompas-mcp\\mcp-out\\cut.dxf"}}}
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"export_dxf","arguments":{"path":"mcp-out\\cut.dxf"}}}
 {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"save_document","arguments":{}}}
 {"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"render_png","arguments":{}}}
 {"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"close_drawing","arguments":{}}}

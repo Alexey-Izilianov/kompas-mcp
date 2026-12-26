@@ -8,7 +8,7 @@ build_out.txt
 lib/
 
 # логи, выходные файлы, архив выпуска
-kompas-mcp.log
+kompas-mcp.log*
 mcp-out/
 dist/
 tests/*_out.jsonl

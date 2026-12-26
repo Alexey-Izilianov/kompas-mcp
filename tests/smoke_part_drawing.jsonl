@@ -11,9 +11,10 @@
 {"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"save_part","arguments":{}}}
 {"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"part_drawing","arguments":{"section":"front","views":["front","top"],"png":"mcp-out\\pd_flange.png"}}}
 {"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"view_project","arguments":{"view":"front","points":[[0,-22.5,25],[0,22.5,25],[0,-15,0],[0,15,0]]}}}
-{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"lin_dim","arguments":{"x1":-22.5,"y1":25,"x2":22.5,"y2":25,"dx":0,"dy":18,"ang":0,"sign":1}}}
 {"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"save_document","arguments":{}}}
 {"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"close_drawing","arguments":{}}}
 {"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"image_view","arguments":{"path":"mcp-out\\pd_flange.png","region":[0,0,0.5,0.5]}}}
+{"jsonrpc":"2.0","id":17.5,"method":"tools/call","params":{"name":"read_drawing","arguments":{"path":"mcp-out\\pd_flange.cdw"}}}
+{"jsonrpc":"2.0","id":17.7,"method":"tools/call","params":{"name":"compare_with_drawing","arguments":{"drawing":"mcp-out\\pd_flange.cdw"}}}
 {"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"close_part","arguments":{}}}
 {"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"kompas_stop","arguments":{}}}

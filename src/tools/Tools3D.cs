@@ -193,6 +193,27 @@ namespace KompasMcp.Tools
         @"{""type"":""object"",""properties"":{""path"":{""type"":""string""}},""required"":[""path""]}",
         a => OpenPart(ToolRegistry.GetStr(a, "path")));
 
+      ToolRegistry.Add("atlas_assembly_package",
+        "Пакет v2 для импорта состава в ATLAS: обозначение, наименование и количество вставок первого уровня. path — открыть .a3d перед выгрузкой; без path используется активная сборка.",
+        @"{""type"":""object"",""properties"":{""path"":{""type"":""string"",""description"":""Файл .a3d (необязательно)""}}}",
+        a => ToolsAtlas.AtlasPackage(ToolRegistry.GetStr(a, "path", null)));
+
+      ToolRegistry.Add("atlas_assembly_batch",
+        "Пакетная выгрузка дерева сборок для ATLAS: отдельный пакет v2 на каждую сборку и манифест atlas-batch.json. Вложенные сборки импортируются каждая в свою черновую ревизию.",
+        @"{""type"":""object"",""properties"":{
+""root"":{""type"":""string"",""description"":""Верхняя сборка .a3d""},
+""outDir"":{""type"":""string"",""description"":""Папка пакетов (по умолчанию mcp-out\\atlas-batch)""}},
+""required"":[""root""]}",
+        a => ToolsAtlas.AtlasBatch(ToolRegistry.GetStr(a, "root"), ToolRegistry.GetStr(a, "outDir", Paths.Out("atlas-batch"))));
+
+      ToolRegistry.Add("atlas_task_open",
+        "Открыть в КОМПАСе файлы по заданию ATLAS: JSON из «Задание в КОМПАС», папка с файлами КД. Ищет .a3d/.m3d/.cdw/.frw/.spw по обозначению или наименованию.",
+        @"{""type"":""object"",""properties"":{
+""task"":{""type"":""string"",""description"":""JSON-задание ATLAS""},
+""folder"":{""type"":""string"",""description"":""Папка с файлами КД (необязательно)""}},
+""required"":[""task""]}",
+        a => ToolsAtlas.AtlasTask(ToolRegistry.GetStr(a, "task"), ToolRegistry.GetStr(a, "folder", null)));
+
       ToolRegistry.Add("assembly_add_component",
         "Вставить компонент (файл .m3d/.a3d) в текущую сборку. external: true=ссылкой на внешний файл, false=телом.",
         @"{""type"":""object"",""properties"":{

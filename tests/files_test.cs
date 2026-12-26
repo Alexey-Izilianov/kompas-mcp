@@ -21,7 +21,7 @@ class FilesTest
       "ТЗ на фланец.\nКодовое слово изделия: " + magic + "\nМатериал: сталь 45.",
       new System.Text.UTF8Encoding(false));
 
-    string root = @"C:\Projects\kompas-test\kompas-mcp";
+    string root = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
     int cfgTimeout = 180;
     // mcp-config пишем сами (McpConfig тянет ToolException из сервера)
     string mcpPath = Path.Combine(ws, "mcp-config.json");
